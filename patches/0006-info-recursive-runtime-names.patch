@@ -1,86 +1,137 @@
 diff --git a/Library/Homebrew/cmd/info.rb b/Library/Homebrew/cmd/info.rb
+index 73dead6714..bd4b79b98b 100644
 --- a/Library/Homebrew/cmd/info.rb
 +++ b/Library/Homebrew/cmd/info.rb
-@@ -607,15 +607,15 @@
-             puts "Missing libraries (#{missing_library_names.count}): #{decorated}"
-           end
-           if runtime_deps.present?
--            installed_count = runtime_deps.count do |dep|
--              dep_name = dep["full_name"]&.then { Utils.name_from_full_name(it) }
--              next false unless dep_name
-+            runtime_names = runtime_deps.filter_map do |dep|
-+              full_name = dep["full_name"]
-+              next if full_name.blank?
- 
--              Formula.rack_installed?(dep_name)
-+              dep_name = Utils.name_from_full_name(full_name)
-+              installed = Formula.rack_installed?(dep_name)
-+              pretty_install_status(dep_name, installed:, mark_uninstalled: !outdated, bold: false)
-             end
--            puts "Recursive Runtime (#{runtime_deps.count}): " \
--                 "#{self.class.dependency_status_counts(installed_count, runtime_deps.count,
--                                                        mark_uninstalled: !outdated)}"
-+            puts "Recursive Runtime (#{runtime_names.count}): #{runtime_names.join(", ")}"
-           end
+@@ -471,14 +471,11 @@ module Homebrew
+           dependency_lines << "Missing libraries (#{missing_library_names.count}): #{decorated}"
          end
- 
+         if runtime_deps.present?
+-          installed_count = runtime_deps.count do |dep|
+-            dep_name = dep["full_name"]&.then { Utils.name_from_full_name(it) }
+-            next false unless dep_name
+-
+-            Formula.rack_installed?(dep_name)
+-          end
+-          dependency_lines << Utils::InfoDisplay.recursive_runtime_line(
+-            installed_count, runtime_deps.count, mark_uninstalled: !outdated
++          runtime_names = runtime_deps.map do |dep|
++            dep["full_name"]&.then { Utils.name_from_full_name(it) }
++          end.compact
++          dependency_lines << Utils::InfoDisplay.recursive_runtime_lines(
++            runtime_names, mark_uninstalled: !outdated
+           )
+         end
+         if $stdout.tty? && kegs.any?
 diff --git a/Library/Homebrew/test/cmd/info_spec.rb b/Library/Homebrew/test/cmd/info_spec.rb
+index e2add9799f..8432042165 100644
 --- a/Library/Homebrew/test/cmd/info_spec.rb
 +++ b/Library/Homebrew/test/cmd/info_spec.rb
-@@ -637,7 +637,7 @@
- 
-     expected_output = Regexp.new(
-       "==> Dependencies\nRequired \\(1\\): .*bar.*\n" \
--      "Recursive Runtime \\(2\\): 1 installed .*✔, 1 missing .*✘\n" \
-+      "Recursive Runtime \\(2\\): installed-dep .*✔, missing-dep .*✘\n" \
-       "==> Dependents\nRequired \\(1\\): some-dependent",
-     )
-     expect { info.info_formula(formula) }
-@@ -692,7 +692,7 @@
-       .and not_to_output.to_stderr
+@@ -882,7 +882,7 @@ RSpec.describe Homebrew::Cmd::Info do
+     expect(JSON.parse(output).first["tap"]).to eq("homebrew/core")
    end
  
--  it "summarises recursive runtime dependencies as all installed when none are missing" do
-+  it "lists recursive runtime dependency names when all are installed" do
+-  it "prints required, recursive runtime, and dependent counts in the dependencies section" do
++  it "prints required, recursive runtime dependency names, and installed dependents grouped by dependency type" do
      allow_any_instance_of(StringIO).to receive(:tty?).and_return(true)
  
      info = described_class.new([])
-@@ -724,12 +724,12 @@
+@@ -914,15 +914,13 @@ RSpec.describe Homebrew::Cmd::Info do
+     installed_dep_tab.tabfile = installed_dep_path/AbstractTab::FILENAME
+     installed_dep_tab.write
+ 
+-    # Create a dependent keg whose tab references testball
+-    dependent_keg_path = HOMEBREW_CELLAR/"some-dependent/1.0"
+-    dependent_keg_path.mkpath
+-    dependent_tab = Tab.empty
+-    dependent_tab.tabfile = dependent_keg_path/AbstractTab::FILENAME
+-    dependent_tab.runtime_dependencies = [
+-      { "full_name" => "testball", "version" => "0.1" },
+-    ]
+-    dependent_tab.write
++    # some-dependent declares testball as a required dependency.
++    some_dependent = formula("some-dependent") do
++      T.bind(self, T.class_of(Formula))
++      url "https://brew.sh/some-dependent-1.0.tar.gz"
++      depends_on "testball"
++    end
++    allow(Formula).to receive(:installed).and_return([some_dependent])
+ 
+     allow(info).to receive(:github_info).with(formula).and_return("https://example.com/testball.rb")
+     allow(formula).to receive_messages(core_formula?: false, missing_library_linkage: [[], Set.new], outdated?: false)
+@@ -930,7 +928,8 @@ RSpec.describe Homebrew::Cmd::Info do
+ 
+     expected_output = Regexp.new(
+       "==> Dependencies\nRequired \\(1\\): .*bar.*\n" \
+-      "Recursive Runtime \\(2\\): 1 installed .*✔, 1 missing .*✘\nDependents: 1",
++      "Recursive Runtime \\(2\\): installed-dep .*✔, missing-dep .*✘\n" \
++      "==> Dependents\nRequired \\(1\\): some-dependent",
+     )
+     expect { info.info_formula(formula) }
+       .to output(expected_output).to_stdout
+@@ -1216,7 +1215,7 @@ RSpec.describe Homebrew::Cmd::Info do
+     FileUtils.rm_rf HOMEBREW_TAP_DIRECTORY/"thirdparty"
+   end
+ 
+-  it "summarises recursive runtime dependencies as all installed when none are missing" do
++  it "prints recursive runtime dependency names as installed when none are missing" do
+     allow_any_instance_of(StringIO).to receive(:tty?).and_return(true)
+ 
+     info = described_class.new([])
+@@ -1248,12 +1247,12 @@ RSpec.describe Homebrew::Cmd::Info do
      allow(direct_dependency).to receive(:satisfied?).and_return(true)
  
      expect { info.info_formula(formula) }
 -      .to output(/Recursive Runtime \(1\): all installed .*✔/).to_stdout
-+      .to output(/Recursive Runtime \(1\): installed-dep .*✔/).to_stdout
++      .to output(/Recursive Runtime \\(1\\): .*installed-dep .*✔/).to_stdout
        .and not_to_output(/missing/).to_stdout
        .and not_to_output.to_stderr
    end
  
 -  it "counts recursive runtime dependencies of the latest version when the formula is outdated" do
-+  it "lists recursive runtime dependency names of the latest version when the formula is outdated" do
++  it "prints recursive runtime dependency names of the latest version when the formula is outdated" do
      allow_any_instance_of(StringIO).to receive(:tty?).and_return(true)
  
      info = described_class.new([])
-@@ -757,12 +757,12 @@
+@@ -1281,12 +1280,12 @@ RSpec.describe Homebrew::Cmd::Info do
                                                      .and_return(latest_runtime_deps)
  
      expect { info.info_formula(formula) }
 -      .to output(/Recursive Runtime \(3\): 1 installed .*✔.*, 2 not installed\n/).to_stdout
-+      .to output(/Recursive Runtime \(3\): installed-dep .*✔, missing-dep, new-dep\n/).to_stdout
++      .to output(/Recursive Runtime \\(3\\): .*installed-dep .*✔.*missing-dep.*new-dep/).to_stdout
        .and not_to_output(/✘/).to_stdout
        .and not_to_output.to_stderr
    end
  
 -  it "counts recursive runtime dependencies of the latest version when the outdated keg's tab has none" do
-+  it "lists recursive runtime dependency names of the latest version when the outdated keg's tab has none" do
++  it "prints recursive runtime dependency names when the outdated keg's tab has none" do
      allow_any_instance_of(StringIO).to receive(:tty?).and_return(true)
  
      info = described_class.new([])
-@@ -785,7 +785,7 @@
+@@ -1309,7 +1308,7 @@ RSpec.describe Homebrew::Cmd::Info do
                                                      .and_return([Dependency.new("new-dep")])
  
      expect { info.info_formula(formula) }
 -      .to output(/==> Dependencies\nRecursive Runtime \(1\): 0 installed .*✔.*, 1 not installed\n/).to_stdout
-+      .to output(/==> Dependencies\nRecursive Runtime \(1\): new-dep\n/).to_stdout
++      .to output(/==> Dependencies\nRecursive Runtime \\(1\\): .*new-dep/).to_stdout
        .and not_to_output.to_stderr
    end
  
+diff --git a/Library/Homebrew/utils/info_display.rb b/Library/Homebrew/utils/info_display.rb
+index ae18e21f7c..6d6aa2608d 100644
+--- a/Library/Homebrew/utils/info_display.rb
++++ b/Library/Homebrew/utils/info_display.rb
+@@ -252,6 +252,14 @@ module Utils
+       "Recursive Runtime (#{total_count}): #{status_counts}"
+     end
+ 
++    sig { params(runtime_names: T::Array[String], mark_uninstalled: T::Boolean).returns(String) }
++    def self.recursive_runtime_lines(runtime_names, mark_uninstalled: true)
++      formatted = runtime_names.map do |name|
++        pretty_install_status(name, installed: Formula.rack_installed?(name), mark_uninstalled:)
++      end
++      "Recursive Runtime (#{runtime_names.size}): #{formatted.join(', ')}"
++    end
++
+     sig { params(formula: Formula).returns(T::Array[String]) }
+     def self.formula_metadata_lines(formula)
+       metadata = T.let([], T::Array[String])
