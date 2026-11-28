@@ -48,13 +48,13 @@ index 7b4092abf0..e402fd1a62 100644
 +
    private
  
-   sig { params(timeout: T.nilable(T.any(Float, Integer))).returns([String, String]) }
+   sig { params(first_url: String, second_url: String).returns(T::Boolean) }
 diff --git a/Library/Homebrew/download_strategy/git_download_strategy.rb b/Library/Homebrew/download_strategy/git_download_strategy.rb
 index b29e734901..9225f929d0 100644
 --- a/Library/Homebrew/download_strategy/git_download_strategy.rb
 +++ b/Library/Homebrew/download_strategy/git_download_strategy.rb
-@@ -69,6 +69,18 @@ class GitDownloadStrategy < VCSDownloadStrategy
-       .success?
+@@ -74,6 +74,18 @@ class GitDownloadStrategy < VCSDownloadStrategy
+     ).success?
    end
  
 +  sig { override.returns(String) }
