@@ -48,9 +48,10 @@ that tag moved onto the patched commit. The user's `brew update` follows
 
 Rules:
 - Work in `main`, no new branches. After everything is ready, the user does
-  `git push --force origin main` and then pushes the moved tag, e.g.
-  `git push --force origin <latest>`. Without the tag, `brew update-reset`
-  on installed Homebrews never sees the new version.
+  `git push origin main --tags`. Force is not needed: the moved tag points
+  at a new commit and the old one stays reachable from its upstream tag.
+  Without the tags, `brew update-reset` on installed Homebrews never sees
+  the new version.
 - If a patch conflicts, preserve its **intention** — not just the hunks. Read what the patch does in the README, see how upstream changed, and apply the same logic to new context.
 - After a successful apply, read each hunk in the patched tree. Confirm the flag, branch, or message still does what the patch is for. Context can apply onto the wrong block. If behavior drifted, fix the patch file and re-run `./update-and-patch`.
 
@@ -69,8 +70,8 @@ Rules:
      - `git add` + `git am --continue`
      - If the patch is completely broken, rewrite it from scratch preserving its behavior from the README
    - Commit result into `main` with `evil: Apply XXX on X.Y.Z`
-5. User does `git push --force origin main` and pushes the moved tag
-   (`git push --force origin <latest>`), so `brew update-reset` can see it
+5. User does `git push origin main --tags`, so `brew update-reset` can see
+   the new version
 6. Update submodule SHA in `manage/`, commit
 
 ### When ./update-and-patch
