@@ -109,11 +109,12 @@ diff --git a/bin/brew b/bin/brew
 index fcd76806a3..3a4422c885 100755
 --- a/bin/brew
 +++ b/bin/brew
-@@ -130,6 +130,7 @@ EVILBREW_DEFAULT_ON=(
+@@ -130,7 +130,8 @@ EVILBREW_DEFAULT_ON=(
    EVILBREW_BUILD_FROM_SOURCES_YOU_PHILISTINE
    EVILBREW_ODEPRECATED_AND_I_DONT_CARE
    EVILBREW_INFO_VERBOSE
 +  EVILBREW_FETCH_PRINT_COMMAND
  )
  
- export_homebrew_env_file() {
+ export_homebrew_env_file()
+ {

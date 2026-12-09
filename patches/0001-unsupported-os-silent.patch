@@ -38,7 +38,7 @@ index 5c697f8..4689fae 100644
 diff --git a/bin/brew b/bin/brew
 --- a/bin/brew
 +++ b/bin/brew
-@@ -125,6 +125,10 @@
+@@ -125,7 +125,11 @@
  BIN_BREW_EXPORTED_VARS_REGEX="^(${BIN_BREW_EXPORTED_VARS_REGEX%|})(=|$)"
  
  # Load Homebrew's variable configuration files from disk.
@@ -46,7 +46,8 @@ diff --git a/bin/brew b/bin/brew
 +  EVILBREW_SHUT_UP_ABOUT_UNSUPPORTED_OS
 +)
 +
- export_homebrew_env_file() {
+ export_homebrew_env_file()
+ {
    local env_file
  
 @@ -133,8 +137,8 @@
