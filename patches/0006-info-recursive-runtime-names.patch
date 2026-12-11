@@ -68,21 +68,20 @@ index e2add9799f..8432042165 100644
      )
      expect { info.info_formula(formula) }
        .to output(expected_output).to_stdout
-@@ -1216,7 +1215,7 @@ RSpec.describe Homebrew::Cmd::Info do
-     FileUtils.rm_rf HOMEBREW_TAP_DIRECTORY/"thirdparty"
+@@ -1271,6 +1271,6 @@ RSpec.describe Homebrew::Cmd::Info do
    end
- 
+
 -  it "summarises recursive runtime dependencies as all installed when none are missing" do
 +  it "prints recursive runtime dependency names as installed when none are missing" do
      allow_any_instance_of(StringIO).to receive(:tty?).and_return(true)
- 
+
      info = described_class.new([])
 @@ -1248,12 +1247,12 @@ RSpec.describe Homebrew::Cmd::Info do
      allow(direct_dependency).to receive(:satisfied?).and_return(true)
  
      expect { info.info_formula(formula) }
 -      .to output(/Recursive Runtime \(1\): all installed .*✔/).to_stdout
-+      .to output(/Recursive Runtime \\(1\\): .*installed-dep .*✔/).to_stdout
++      .to output(/Recursive Runtime \(1\): .*installed-dep .*✔/).to_stdout
        .and not_to_output(/missing/).to_stdout
        .and not_to_output.to_stderr
    end
@@ -97,7 +96,7 @@ index e2add9799f..8432042165 100644
  
      expect { info.info_formula(formula) }
 -      .to output(/Recursive Runtime \(3\): 1 installed .*✔.*, 2 not installed\n/).to_stdout
-+      .to output(/Recursive Runtime \\(3\\): .*installed-dep .*✔.*missing-dep.*new-dep/).to_stdout
++      .to output(/Recursive Runtime \(3\): .*installed-dep .*✔.*missing-dep.*new-dep/).to_stdout
        .and not_to_output(/✘/).to_stdout
        .and not_to_output.to_stderr
    end
@@ -112,7 +111,7 @@ index e2add9799f..8432042165 100644
  
      expect { info.info_formula(formula) }
 -      .to output(/==> Dependencies\nRecursive Runtime \(1\): 0 installed .*✔.*, 1 not installed\n/).to_stdout
-+      .to output(/==> Dependencies\nRecursive Runtime \\(1\\): .*new-dep/).to_stdout
++      .to output(/==> Dependencies\nRecursive Runtime \(1\): .*new-dep/).to_stdout
        .and not_to_output.to_stderr
    end
  
