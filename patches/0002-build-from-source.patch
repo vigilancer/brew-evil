@@ -10,7 +10,7 @@ index 8a3dc94..0e55b47 100644
 +        description: "If set, build formulae and their dependencies from source even when bottles are available. " \
 +                     "Set by default. Set `EVILBREW_BUILD_FROM_SOURCES_YOU_PHILISTINE=` in `brew.env` " \
 +                     "to use bottles again.",
-+        boolean:     :set,
++        boolean:     true,
 +      },
        **BUNDLE_DISABLE_ENVS.select { |env,| env < :HOMEBREW_BUNDLE_DESCRIBE },
        HOMEBREW_BUNDLE_DESCRIBE:                  {

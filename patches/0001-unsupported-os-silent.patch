@@ -10,7 +10,7 @@ index 8a3dc94..0e55b47 100644
 +        description: "If set, do not warn that Homebrew does not support this macOS version or architecture. " \
 +                     "Set by default. Set `EVILBREW_SHUT_UP_ABOUT_UNSUPPORTED_OS=` in `brew.env` " \
 +                     "to show the warning again.",
-+        boolean:     :set,
++        boolean:     true,
 +      },
        HOMEBREW_SIMULATE_MACOS_ON_LINUX:          {
          description: "If set, running Homebrew on Linux will simulate certain macOS code paths. This is useful " \
