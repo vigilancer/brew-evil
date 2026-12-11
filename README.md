@@ -13,19 +13,12 @@ mkdir -p ~/brew-self
 git clone https://github.com/vigilancer/brew-evil.git ~/brew-self
 ```
 
-2. remove patches you don't need (if any)
+2. leave every patch file in place
 
-```sh
-cd ~/brew-self
-rm patches/0001-unsupported-os-silent.patch
-rm patches/0002-build-from-source.patch
-rm patches/0003-formula-overlay.patch
-rm patches/0004-odeprecated-silent.patch
-rm patches/0005-info-installed-dependents.patch
-rm patches/0006-info-recursive-runtime-names.patch
-rm patches/0007-info-verbose.patch
-rm patches/0009-manual-fetch-command.patch
-```
+   `0002`, `0004`, `0007`, and `0009` each insert one line under the previous
+   patch in `bin/brew`. Deleting `0001` makes `0002` fail to apply, so
+   `./update-and-patch` stops. The same chain runs through `0004`, `0007`,
+   and `0009`. Turn a switch off with an empty value in step 4.
 
 3. brew your own
 
