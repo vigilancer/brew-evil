@@ -2,6 +2,7 @@
 # Force-push the brew submodule's main and every tag to origin.
 # Tags that exist on origin but not in the submodule are deleted there.
 set -eu
+set -o pipefail
 
 manage=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 sub=$manage/brew

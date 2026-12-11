@@ -1,6 +1,7 @@
 #!/bin/sh
 # Missing .bare must not rewrite brew.env.
 # A second ./update-and-patch must pick up an edited patch file.
+# A failed tag listing must not report that push-brew pushed.
 set -eu
 
 root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
@@ -91,6 +92,50 @@ fi
 if [ "$(cat "$manage/brew/hello.txt")" != "c" ]; then
   echo "edited patch was not applied" >&2
   cat "$tmp/run2.out" >&2
+  exit 1
+fi
+
+mkdir -p "$tmp/pushrepo/brew" "$tmp/fakegit"
+touch "$tmp/pushrepo/brew/.git"
+cp "$root/push-brew" "$tmp/pushrepo/push-brew"
+chmod +x "$tmp/pushrepo/push-brew"
+cat >"$tmp/fakegit/git" <<'EOF'
+#!/bin/sh
+for arg in "$@"; do
+  if [ "$arg" = ls-remote ]; then
+    echo "ls-remote failed" >&2
+    exit 1
+  fi
+done
+exit 0
+EOF
+chmod +x "$tmp/fakegit/git"
+set +e
+PATH="$tmp/fakegit:$PATH" "$tmp/pushrepo/push-brew" >"$tmp/push.out" 2>"$tmp/push.err"
+status=$?
+set -e
+if [ "$status" -eq 0 ]; then
+  echo "push-brew succeeded after ls-remote failed" >&2
+  cat "$tmp/push.out" "$tmp/push.err" >&2
+  exit 1
+fi
+if grep -q pushed "$tmp/push.out"; then
+  echo "push-brew reported success after ls-remote failed" >&2
+  exit 1
+fi
+
+cat >"$tmp/fakegit/git" <<'EOF'
+#!/bin/sh
+exit 0
+EOF
+chmod +x "$tmp/fakegit/git"
+if ! PATH="$tmp/fakegit:$PATH" "$tmp/pushrepo/push-brew" >"$tmp/push-ok.out" 2>"$tmp/push-ok.err"; then
+  echo "push-brew failed when tag listing succeeded" >&2
+  cat "$tmp/push-ok.out" "$tmp/push-ok.err" >&2
+  exit 1
+fi
+if ! grep -q pushed "$tmp/push-ok.out"; then
+  echo "push-brew did not report success" >&2
   exit 1
 fi
 
