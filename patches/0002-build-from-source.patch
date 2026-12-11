@@ -57,3 +57,26 @@ diff --git a/bin/brew b/bin/brew
    EVILBREW_SHUT_UP_ABOUT_UNSUPPORTED_OS
 +  EVILBREW_BUILD_FROM_SOURCES_YOU_PHILISTINE
  )
+diff --git a/Library/Homebrew/cmd/info.rb b/Library/Homebrew/cmd/info.rb
+--- a/Library/Homebrew/cmd/info.rb
++++ b/Library/Homebrew/cmd/info.rb
+@@ -332,4 +332,5 @@ module Homebrew
+         stable = formula.stable
+         stable_version = (outdated ? formula.pkg_version : stable.version).to_s if stable
+-        bottled = stable.present? && stable.bottled? && formula.pour_bottle?
++        bottled = stable.present? && stable.bottled? && formula.pour_bottle? &&
++          !Homebrew::EnvConfig.build_from_sources_you_philistine?
+         missing_libraries, missing_library_deps = if installed
+diff --git a/Library/Homebrew/utils/info_display.rb b/Library/Homebrew/utils/info_display.rb
+--- a/Library/Homebrew/utils/info_display.rb
++++ b/Library/Homebrew/utils/info_display.rb
+@@ -292,6 +292,8 @@ module Utils
+     def self.formula_installs_from_source?(formula)
+       return false if formula.disabled? || formula.incompatible? || !formula.valid_platform?
+ 
++      return true if Homebrew::EnvConfig.build_from_sources_you_philistine?
++
+       stable = formula.stable
+       return true if stable.blank? && formula.head.present?
+       return false if stable.blank?
+
