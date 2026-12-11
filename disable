@@ -32,10 +32,6 @@ comment_remote() {
   mv "$tmp" "$file"
 }
 
-file=$(env_file)
-comment_remote "$file"
-echo "commented HOMEBREW_BREW_GIT_REMOTE in $file"
-
 if [ ! -d "$bare" ]; then
   echo "error: .bare is missing" >&2
   exit 1
@@ -58,5 +54,10 @@ git -C "$repo" fetch "$bare" "+refs/upstream-tags/${latest}:refs/tags/${latest}"
 git -C "$repo" checkout --force -B stable "refs/tags/${latest}"
 git -C "$repo" remote set-url origin "$official"
 rm -rf "$repo/.git/describe-cache" 2>/dev/null || true
+
+# After origin is official. Once this line is commented, brew update will not retarget a fork origin.
+file=$(env_file)
+comment_remote "$file"
+echo "commented HOMEBREW_BREW_GIT_REMOTE in $file"
 
 echo "official brew is on $(git -C "$repo" describe --tags) ($(git -C "$repo" rev-parse --short HEAD))"

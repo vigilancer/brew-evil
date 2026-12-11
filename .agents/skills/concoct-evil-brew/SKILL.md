@@ -81,7 +81,7 @@ Rules:
    main onto that commit, applies `patches/*.patch` in version order, commits
    each one inside `.work`, force-moves the tag, and replaces the `brew`
    submodule with the result.
-3. If it prints `brew is already <version> plus patches`, this task is done.
+3. If it prints `brew submodule replaced with <version> plus patches`, this task is done.
 4. If `git apply` fails, the patch files in `patches/` are the source of truth,
    not the half-applied `.work` checkout. Fix the failing patch so the hunk
    matches current upstream and the behavior in the README blurb still holds.
