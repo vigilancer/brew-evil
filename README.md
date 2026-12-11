@@ -4,13 +4,13 @@ A patched Homebrew, with a few features that upstream does not have. Mostly rele
 
 See the list of patches below to decide if it is of any use to you.
 
-## how to start using homebrew-macos-intel-x86_64 TODAY!
+## how to start using brew-evil TODAY!
 
 1. clone this repo
 
 ```sh
 mkdir -p ~/brew-self
-git clone https://github.com/vigilancer/homebrew-macos-intel-x86_64.git ~/brew-self
+git clone https://github.com/vigilancer/brew-evil.git ~/brew-self
 ```
 
 2. remove patches you don't need (if any)
