@@ -15,10 +15,10 @@ git clone https://github.com/vigilancer/brew-evil.git ~/brew-self
 
 2. leave every patch file in place
 
-   `0002`, `0004`, `0007`, and `0009` each insert one line under the previous
+   `0002`, `0004`, `0007`, `0009`, and `0010` each insert one line under the previous
    patch in `bin/brew`. Deleting `0001` makes `0002` fail to apply, so
    `./update-and-patch` stops. The same chain runs through `0004`, `0007`,
-   and `0009`. Turn a switch off with an empty value in step 4.
+   `0009`, and `0010`. Turn a switch off with an empty value in step 4.
 
 3. brew your own
 
@@ -56,6 +56,7 @@ EVILBREW_BUILD_FROM_SOURCES_YOU_PHILISTINE=   # patch 0002
 EVILBREW_ODEPRECATED_AND_I_DONT_CARE=        # patch 0004
 EVILBREW_INFO_VERBOSE=                        # patch 0007
 EVILBREW_FETCH_PRINT_COMMAND=                 # patch 0009
+EVILBREW_SHUT_UP_ABOUT_TIER_3=                # patch 0010
 ```
 
    `EVILBREW_FORMULA_OVERLAY` only overrides the overlay directory. The overlay is already on.  
@@ -132,6 +133,13 @@ Every download prints a command that fetches that file or git repo into Homebrew
 `EVILBREW_FETCH_PRINT_COMMAND` is set for you.  
 Set `EVILBREW_FETCH_PRINT_COMMAND=` in `brew.env` to stop printing the command.  
 Copy the command and run it when a download stalls. The next `brew fetch` then sees the file as already downloaded.
+
+`0010-tier-3-silent.patch`  
+A source build does not say that non-default options are expected Tier 3 behaviour.  
+The closing notice, "This is a Tier 3 configuration", stays off too.  
+A disabled, deprecated, or `--HEAD` formula still reports its own reason.  
+`EVILBREW_SHUT_UP_ABOUT_TIER_3` is set for you.  
+Set `EVILBREW_SHUT_UP_ABOUT_TIER_3=` in `brew.env` to show those messages again.
 
 ## caveats
 

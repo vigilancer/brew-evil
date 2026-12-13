@@ -1,0 +1,75 @@
+diff --git a/Library/Homebrew/diagnostic.rb b/Library/Homebrew/diagnostic.rb
+index cddc947f95..7e96f7829c 100644
+--- a/Library/Homebrew/diagnostic.rb
++++ b/Library/Homebrew/diagnostic.rb
+@@ -67,8 +67,12 @@ module Homebrew
+ 
+     sig { void }
+     def self.report_support_tier
+-      message = Finding.support_tier_message(tier: Finding.support_tier(support_tiers))
++      tier = Finding.support_tier(support_tiers)
+       support_tiers.clear
++      # This file is required without env_config.rb in one brew test.
++      return if tier == 3 && defined?(Homebrew::EnvConfig) && Homebrew::EnvConfig.shut_up_about_tier_3?
++
++      message = Finding.support_tier_message(tier:)
+       $stderr.puts "\n", message if message
+     end
+ 
+diff --git a/Library/Homebrew/env_config.rb b/Library/Homebrew/env_config.rb
+index 6c454e210e..61ff34eca9 100644
+--- a/Library/Homebrew/env_config.rb
++++ b/Library/Homebrew/env_config.rb
+@@ -825,6 +825,13 @@ module Homebrew
+                      "Set by default. Set `EVILBREW_FETCH_PRINT_COMMAND=` in `brew.env` to stop printing the command.",
+         boolean:     true,
+       },
++      EVILBREW_SHUT_UP_ABOUT_TIER_3:             {
++        description: "If set, do not print that a non-default source build is expected Tier 3 behaviour, " \
++                     "or the closing Tier 3 configuration notice. " \
++                     "Set by default. Set `EVILBREW_SHUT_UP_ABOUT_TIER_3=` in `brew.env` " \
++                     "to show those messages again.",
++        boolean:     true,
++      },
+       HOMEBREW_VERBOSE_USING_DOTS:               {
+         description: "If set, verbose output will print a `.` no more than once a minute. This can be " \
+                      "useful to avoid long-running Homebrew commands being killed due to no output.",
+diff --git a/Library/Homebrew/exceptions.rb b/Library/Homebrew/exceptions.rb
+index 665580b71d..baafa0f15c 100644
+--- a/Library/Homebrew/exceptions.rb
++++ b/Library/Homebrew/exceptions.rb
+@@ -689,15 +689,20 @@ class BuildError < RuntimeError
+ 
+     require "diagnostic"
+     tiers = Homebrew::Diagnostic.checks(:build_error_checks, fatal: false)
++    hide_tier3_nag = false
+     if (finding = Homebrew::Diagnostic.formula_build_finding(formula, build_options: build_flags))
+-      $stderr.puts finding.text, "This build failure is expected behaviour."
++      hide_tier3_nag = Homebrew::EnvConfig.shut_up_about_tier_3? &&
++                       finding.text.include?("non-default build options")
++      unless hide_tier3_nag
++        $stderr.puts finding.text, "This build failure is expected behaviour."
++      end
+       tiers << finding.tier
+       Homebrew::Diagnostic.support_tiers << finding.tier
+     end
+ 
+     tier = Homebrew::Diagnostic::Finding.support_tier(tiers)
+     if (guidance = issue_reporting_message(tier:))
+-      puts guidance
++      puts guidance unless hide_tier3_nag
+       return
+     end
+ 
+diff --git a/bin/brew b/bin/brew
+index 6720163665..04adda5cae 100755
+--- a/bin/brew
++++ b/bin/brew
+@@ -133,6 +133,7 @@ EVILBREW_DEFAULT_ON=(
+   EVILBREW_ODEPRECATED_AND_I_DONT_CARE
+   EVILBREW_INFO_VERBOSE
+   EVILBREW_FETCH_PRINT_COMMAND
++  EVILBREW_SHUT_UP_ABOUT_TIER_3
+ )
+ 
+ export_homebrew_env_file()
