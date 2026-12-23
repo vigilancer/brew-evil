@@ -1,8 +1,8 @@
 diff --git a/Library/Homebrew/cmd/info.rb b/Library/Homebrew/cmd/info.rb
-index bd4b79b98b..d8d5006e08 100644
+index bf242bd..d2724d0 100644
 --- a/Library/Homebrew/cmd/info.rb
 +++ b/Library/Homebrew/cmd/info.rb
-@@ -81,6 +81,7 @@ module Homebrew
+@@ -85,6 +85,7 @@ module Homebrew
                 depends_on:  "--json",
                 description: "Include the variations hash in each formula's JSON output."
          switch "-v", "--verbose",
@@ -11,10 +11,10 @@ index bd4b79b98b..d8d5006e08 100644
          switch "--formula", "--formulae",
                 description: "Treat all named arguments as formulae."
 diff --git a/Library/Homebrew/env_config.rb b/Library/Homebrew/env_config.rb
-index 04511c3fe4..2eb523da6a 100644
+index 498bc33..7be026e 100644
 --- a/Library/Homebrew/env_config.rb
 +++ b/Library/Homebrew/env_config.rb
-@@ -815,6 +815,11 @@ module Homebrew
+@@ -819,6 +819,11 @@ module Homebrew
          description: "If set, always assume `--verbose` when running commands.",
          boolean:     :set,
        },
@@ -27,28 +27,26 @@ index 04511c3fe4..2eb523da6a 100644
          description: "If set, verbose output will print a `.` no more than once a minute. This can be " \
                       "useful to avoid long-running Homebrew commands being killed due to no output.",
 diff --git a/Library/Homebrew/test/cmd/info_spec.rb b/Library/Homebrew/test/cmd/info_spec.rb
-index 8432042165..4e1476b5fe 100644
+index 144ab44..11c75bd 100644
 --- a/Library/Homebrew/test/cmd/info_spec.rb
 +++ b/Library/Homebrew/test/cmd/info_spec.rb
-@@ -2559,6 +2559,13 @@ RSpec.describe Homebrew::Cmd::Info do
-             .to eq(formula_path.to_s)
-         end
+@@ -2651,4 +2651,11 @@ RSpec.describe Homebrew::Cmd::Info do
        end
-+
-+    it "sets verbose when EVILBREW_INFO_VERBOSE is set" do
-+      ENV["EVILBREW_INFO_VERBOSE"] = "1"
-+      expect(described_class.new([]).args.verbose?).to be true
-+    ensure
-+      ENV.delete("EVILBREW_INFO_VERBOSE")
-+    end
      end
    end
++
++  it "sets verbose when EVILBREW_INFO_VERBOSE is set" do
++    ENV["EVILBREW_INFO_VERBOSE"] = "1"
++    expect(described_class.new([]).args.verbose?).to be true
++  ensure
++    ENV.delete("EVILBREW_INFO_VERBOSE")
++  end
  end
 diff --git a/bin/brew b/bin/brew
-index 092093a875..fcd76806a3 100755
+index 218832f..fb98bed 100755
 --- a/bin/brew
 +++ b/bin/brew
-@@ -129,7 +129,8 @@ EVILBREW_DEFAULT_ON=(
+@@ -131,6 +131,7 @@ EVILBREW_DEFAULT_ON=(
    EVILBREW_SHUT_UP_ABOUT_UNSUPPORTED_OS
    EVILBREW_BUILD_FROM_SOURCES_YOU_PHILISTINE
    EVILBREW_ODEPRECATED_AND_I_DONT_CARE
@@ -56,4 +54,3 @@ index 092093a875..fcd76806a3 100755
  )
  
  export_homebrew_env_file()
- {

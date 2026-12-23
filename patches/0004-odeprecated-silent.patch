@@ -1,7 +1,8 @@
 diff --git a/Library/Homebrew/env_config.rb b/Library/Homebrew/env_config.rb
+index 9c7d683..498bc33 100644
 --- a/Library/Homebrew/env_config.rb
 +++ b/Library/Homebrew/env_config.rb
-@@ -718,6 +718,12 @@
+@@ -735,6 +735,12 @@ module Homebrew
                       "when auditing macOS formulae while on Linux.",
          boolean:     true,
        },
@@ -14,7 +15,11 @@ diff --git a/Library/Homebrew/env_config.rb b/Library/Homebrew/env_config.rb
        HOMEBREW_SKIP_OR_LATER_BOTTLES:            {
          description: "If set along with `$HOMEBREW_DEVELOPER`, do not use bottles from older versions " \
                       "of macOS. This is useful in development on new macOS versions.",
-@@ -974,6 +980,7 @@
+diff --git a/Library/Homebrew/env_config/deprecations.rb b/Library/Homebrew/env_config/deprecations.rb
+index 3b43aaa..0c10d38 100644
+--- a/Library/Homebrew/env_config/deprecations.rb
++++ b/Library/Homebrew/env_config/deprecations.rb
+@@ -35,6 +35,7 @@ module Homebrew
      sig { params(env: String, hash: T::Hash[Symbol, T.untyped]).void }
      def odeprecated_env(env, hash)
        return if !hash[:odeprecated] && !hash[:odisabled]
@@ -23,11 +28,14 @@ diff --git a/Library/Homebrew/env_config.rb b/Library/Homebrew/env_config.rb
  
        replacement = hash[:replacement] if hash.key?(:replacement)
 diff --git a/bin/brew b/bin/brew
+index 395c6ac..218832f 100755
 --- a/bin/brew
 +++ b/bin/brew
-@@ -128,4 +128,5 @@ BIN_BREW_EXPORTED_VARS_REGEX="^(${BIN_BREW_EXPORTED_VARS_REGEX%|})(=|$)"
+@@ -130,6 +130,7 @@ BIN_BREW_EXPORTED_VARS_REGEX="^(${BIN_BREW_EXPORTED_VARS_REGEX%|})(=|$)"
  EVILBREW_DEFAULT_ON=(
    EVILBREW_SHUT_UP_ABOUT_UNSUPPORTED_OS
    EVILBREW_BUILD_FROM_SOURCES_YOU_PHILISTINE
 +  EVILBREW_ODEPRECATED_AND_I_DONT_CARE
  )
+ 
+ export_homebrew_env_file()

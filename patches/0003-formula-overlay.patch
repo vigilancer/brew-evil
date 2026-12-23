@@ -1,8 +1,8 @@
 diff --git a/Library/Homebrew/env_config.rb b/Library/Homebrew/env_config.rb
-index aed2ac607c..cd2a140cb5 100644
+index bf8491d..9c7d683 100644
 --- a/Library/Homebrew/env_config.rb
 +++ b/Library/Homebrew/env_config.rb
-@@ -463,6 +463,11 @@ module Homebrew
+@@ -467,6 +467,11 @@ module Homebrew
                       "controls set through DSL usage inside formulae. Must be `allow` or `deny`. If no value is " \
                       "set through this environment variable or DSL usage, the default behaviour is `allow`.",
        },
@@ -14,9 +14,9 @@ index aed2ac607c..cd2a140cb5 100644
        HOMEBREW_FORMULA_TEST_NETWORK:             {
          description: "If set, controls network access to the sandbox for formulae test. Overrides any " \
                       "controls set through DSL usage inside formulae. Must be `allow` or `deny`. If no value is " \
-@@ -1080,5 +1085,18 @@ module Homebrew
- 
-       [concurrency, 1].max
+@@ -957,5 +962,18 @@ module Homebrew
+         end
+       end
      end
 +
 +    sig { returns(String) }
@@ -34,10 +34,10 @@ index aed2ac607c..cd2a140cb5 100644
    end
  end
 diff --git a/Library/Homebrew/formulary.rb b/Library/Homebrew/formulary.rb
-index f3316a3b17..6077c05f3e 100644
+index e6bcaac..9a1641f 100644
 --- a/Library/Homebrew/formulary.rb
 +++ b/Library/Homebrew/formulary.rb
-@@ -471,6 +471,11 @@ module Formulary
+@@ -207,6 +207,11 @@ module Formulary
          tap = Homebrew::API.tap_from_source_download(path)
        end
  
@@ -49,17 +49,17 @@ index f3316a3b17..6077c05f3e 100644
        return if path.extname != ".rb"
  
        if path.parent.basename.to_s == ".brew"
-@@ -704,6 +709,33 @@ module Formulary
+@@ -440,6 +445,33 @@ module Formulary
      end
    end
  
 +  # Loads a formula file from the overlay directory before the API.
 +  class FromOverlayLoader < FormulaLoader
 +    sig {
-+      params(ref: T.any(String, Pathname, URI::Generic), from: T.nilable(Symbol), warn: T::Boolean)
++      params(ref: String, warn: T::Boolean)
 +        .returns(T.nilable(T.attached_class))
 +    }
-+    def self.try_new(ref, from: nil, warn: false)
++    def self.try_new(ref, warn: false)
 +      return unless ref.is_a?(String)
 +
 +      directory = Homebrew::EnvConfig.formula_overlay_directory
@@ -83,7 +83,7 @@ index f3316a3b17..6077c05f3e 100644
    # Load a formula from the API.
    class FromAPILoader < FormulaLoader
      sig {
-@@ -1085,7 +1117,8 @@ module Formulary
+@@ -552,7 +584,8 @@ module Formulary
        return NullLoader.new(ref.to_s)
      end
  

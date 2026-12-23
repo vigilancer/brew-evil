@@ -67,10 +67,10 @@ diff --git a/Library/Homebrew/cmd/info.rb b/Library/Homebrew/cmd/info.rb
 +        bottled = stable.present? && stable.bottled? && formula.pour_bottle? &&
 +          !Homebrew::EnvConfig.build_from_sources_you_philistine?
          missing_libraries, missing_library_deps = if installed
-diff --git a/Library/Homebrew/utils/info_display.rb b/Library/Homebrew/utils/info_display.rb
---- a/Library/Homebrew/utils/info_display.rb
-+++ b/Library/Homebrew/utils/info_display.rb
-@@ -292,6 +292,8 @@ module Utils
+diff --git a/Library/Homebrew/utils/info_display/installation.rb b/Library/Homebrew/utils/info_display/installation.rb
+--- a/Library/Homebrew/utils/info_display/installation.rb
++++ b/Library/Homebrew/utils/info_display/installation.rb
+@@ -73,6 +73,8 @@ module InfoDisplay
      def self.formula_installs_from_source?(formula)
        return false if formula.disabled? || formula.incompatible? || !formula.valid_platform?
  

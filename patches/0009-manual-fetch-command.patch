@@ -1,8 +1,8 @@
 diff --git a/Library/Homebrew/cmd/fetch.rb b/Library/Homebrew/cmd/fetch.rb
-index 33099ddb3b..eee0c198fe 100644
+index 6953c7b..d936746 100644
 --- a/Library/Homebrew/cmd/fetch.rb
 +++ b/Library/Homebrew/cmd/fetch.rb
-@@ -47,6 +47,9 @@ module Homebrew
+@@ -46,6 +46,9 @@ module Homebrew
                              "exponential backoff."
          switch "--deps",
                 description: "Also download dependencies for any listed <formula>."
@@ -13,10 +13,10 @@ index 33099ddb3b..eee0c198fe 100644
                 description: "Also download test resources and their patches for each <formula>."
          switch "-s", "--build-from-source",
 diff --git a/Library/Homebrew/download_strategy/abstract_download_strategy.rb b/Library/Homebrew/download_strategy/abstract_download_strategy.rb
-index a914c388bc..3412e800d3 100644
+index 0a3c70a..1f0d62e 100644
 --- a/Library/Homebrew/download_strategy/abstract_download_strategy.rb
 +++ b/Library/Homebrew/download_strategy/abstract_download_strategy.rb
-@@ -80,6 +80,13 @@ class AbstractDownloadStrategy
+@@ -88,6 +88,13 @@ class AbstractDownloadStrategy
      Context.current.quiet? || @quiet || false
    end
  
@@ -31,11 +31,11 @@ index a914c388bc..3412e800d3 100644
    def self.expand_deferred_environment_for?(downloader)
      HOMEBREW_CONTROLLED_STRATEGIES.include?(downloader.class)
 diff --git a/Library/Homebrew/download_strategy/curl_download_strategy.rb b/Library/Homebrew/download_strategy/curl_download_strategy.rb
-index 7b4092abf0..e402fd1a62 100644
+index 1d77da2..2595072 100644
 --- a/Library/Homebrew/download_strategy/curl_download_strategy.rb
 +++ b/Library/Homebrew/download_strategy/curl_download_strategy.rb
-@@ -198,6 +198,26 @@ class CurlDownloadStrategy < AbstractFileDownloadStrategy
-     args
+@@ -233,6 +233,26 @@ class CurlDownloadStrategy < AbstractFileDownloadStrategy
+     @expand_deferred_environment = true
    end
  
 +  sig { override.returns(String) }
@@ -58,14 +58,14 @@ index 7b4092abf0..e402fd1a62 100644
 +    "#{args.shelljoin} && mv #{incomplete} #{destination}"
 +  end
 +
-   private
- 
-   sig { params(first_url: String, second_url: String).returns(T::Boolean) }
+   # Curl options to be always passed to curl,
+   # with raw head calls (`curl --head`) or with actual `fetch`.
+   sig { params(request_url: T.nilable(String)).returns(T::Array[String]) }
 diff --git a/Library/Homebrew/download_strategy/git_download_strategy.rb b/Library/Homebrew/download_strategy/git_download_strategy.rb
-index b29e734901..9225f929d0 100644
+index 1415ad3..62ebb59 100644
 --- a/Library/Homebrew/download_strategy/git_download_strategy.rb
 +++ b/Library/Homebrew/download_strategy/git_download_strategy.rb
-@@ -74,6 +74,18 @@ class GitDownloadStrategy < VCSDownloadStrategy
+@@ -85,6 +85,18 @@ class GitDownloadStrategy < VCSDownloadStrategy
      ).success?
    end
  
@@ -84,11 +84,11 @@ index b29e734901..9225f929d0 100644
    sig { returns(T::Array[String]) }
    def clone_args
      # Fetch submodules separately without the top-level token, even when Git configuration enables recursion.
-diff --git a/Library/Homebrew/downloadable.rb b/Library/Homebrew/downloadable.rb
-index 5a15ab77b5..ae773e590c 100644
---- a/Library/Homebrew/downloadable.rb
-+++ b/Library/Homebrew/downloadable.rb
-@@ -297,6 +297,12 @@ module Downloadable
+diff --git a/Library/Homebrew/downloadable/download.rb b/Library/Homebrew/downloadable/download.rb
+index 07d264d..c6eba9e 100644
+--- a/Library/Homebrew/downloadable/download.rb
++++ b/Library/Homebrew/downloadable/download.rb
+@@ -81,6 +81,12 @@ module Downloadable
  
      begin
        downloader.quiet! if quiet
@@ -102,10 +102,10 @@ index 5a15ab77b5..ae773e590c 100644
      rescue ErrorDuringExecution, CurlDownloadStrategyError => e
        raise DownloadError.new(self, e)
 diff --git a/Library/Homebrew/env_config.rb b/Library/Homebrew/env_config.rb
-index 2eb523da6a..1c62537787 100644
+index 7be026e..38892f8 100644
 --- a/Library/Homebrew/env_config.rb
 +++ b/Library/Homebrew/env_config.rb
-@@ -820,6 +820,11 @@ module Homebrew
+@@ -824,6 +824,11 @@ module Homebrew
                       "Set by default. Set `EVILBREW_INFO_VERBOSE=` in `brew.env` to turn it off.",
          boolean:     true,
        },
@@ -118,10 +118,10 @@ index 2eb523da6a..1c62537787 100644
          description: "If set, verbose output will print a `.` no more than once a minute. This can be " \
                       "useful to avoid long-running Homebrew commands being killed due to no output.",
 diff --git a/bin/brew b/bin/brew
-index fcd76806a3..3a4422c885 100755
+index fb98bed..6720163 100755
 --- a/bin/brew
 +++ b/bin/brew
-@@ -130,7 +130,8 @@ EVILBREW_DEFAULT_ON=(
+@@ -132,6 +132,7 @@ EVILBREW_DEFAULT_ON=(
    EVILBREW_BUILD_FROM_SOURCES_YOU_PHILISTINE
    EVILBREW_ODEPRECATED_AND_I_DONT_CARE
    EVILBREW_INFO_VERBOSE
@@ -129,4 +129,3 @@ index fcd76806a3..3a4422c885 100755
  )
  
  export_homebrew_env_file()
- {
